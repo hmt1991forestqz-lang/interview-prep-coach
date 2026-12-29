@@ -1,0 +1,6 @@
+interface:
+  display_name: "面试抱佛脚"
+  short_description: "1 份简历 + 1 份 JD，生成人岗差距、倒排计划、阶段训练、考前小抄与面试复盘单页。"
+  default_prompt: "面试抱佛脚，这是我的简历和岗位 JD，面试时间是 X 月 X 日，帮我生成全套面试备战资料。"
+policy:
+  allow_implicit_invocation: true
