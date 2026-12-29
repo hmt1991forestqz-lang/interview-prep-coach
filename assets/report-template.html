@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<!--
+  面试准备单页模板 · 纯前端零依赖
+  生成时把 {{...}} 占位符替换为实际内容，未用的可选区块整段删除。
+  占位符清单：
+    {{JOB_TITLE}} {{COMPANY}} {{INTERVIEW_DATE}} {{DAYS_LEFT}} {{GENERATED_DATE}}
+    {{PROFILE_SUMMARY}}      候选人画像 HTML 片段（<p>/<li>）
+    {{JOB_SUMMARY}}          岗位画像 HTML 片段
+    {{GAP_TABLE_ROWS}}       差距清单 <tr> 行（列：编号/维度/差距/证据/严重度/补齐动作）
+    {{PLAN_TABLE_ROWS}}      倒排任务 <tr> 行（列：日期/阶段/任务/产出/掌握标准/对应差距）
+    {{LEARNING_RESOURCES}}   学习资料 HTML 片段，结构见文件内 .res-card 注释；每项任务必须配可点击链接
+    {{INTEGRITY_NOTE}}       信息完整性说明（无注入写「无」）
+    {{TRAINING_MODULES}}     训练模块 HTML 片段，结构见文件内 .module 注释
+    {{CHEATSHEET_GROUPS}}    小抄分组 HTML 片段，结构见文件内 .cs-group 注释
+    {{REVIEW_SECTION}}       复盘区块 HTML（模式 C 用；首次生成时整块删除）
+  题目自评状态：给 .q-item 加 data-status="未练|掌握|待补"，供筛选。
+  小抄条目：给 .cs-item 加 data-text="可搜索文本"，供实时过滤。
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>面试抱佛脚 · 面试准备 · {{JOB_TITLE}}</title>
+<style>
+  :root{--bg:#fff;--fg:#111;--muted:#767676;--line:#e6e6e6;--soft:#f6f6f6;--accent:#111}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.65;font-size:14px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding:48px 32px 80px}
+  header{border-bottom:2px solid var(--fg);padding-bottom:24px;margin-bottom:32px}
+  .kicker{font-size:11px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-bottom:12px}
+  h1{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+  .meta{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:16px;font-size:13px;color:var(--muted)}
+  .meta b{color:var(--fg);font-weight:600}
+  .countdown{display:inline-block;border:1px solid var(--fg);border-radius:999px;padding:2px 12px;font-size:12px;color:var(--fg)}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:32px;position:sticky;top:0;background:var(--bg);z-index:5}
+  .tab{appearance:none;background:none;border:none;border-bottom:2px solid transparent;padding:14px 22px;font-size:14px;color:var(--muted);cursor:pointer;font-family:inherit}
+  .tab:hover{color:var(--fg)}
+  .tab.active{color:var(--fg);border-bottom-color:var(--fg);font-weight:600}
+  .panel{display:none;animation:fade .2s ease}
+  .panel.active{display:block}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  h2{font-size:20px;font-weight:700;margin:0 0 20px;letter-spacing:-.01em}
+  h3{font-size:15px;font-weight:600;margin:28px 0 12px;padding-left:10px;border-left:3px solid var(--fg)}
+  .lead{color:var(--muted);font-size:13px;margin-bottom:20px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .card{border:1px solid var(--line);border-radius:10px;padding:20px 22px}
+  .card h4{font-size:13px;font-weight:600;margin-bottom:10px;color:var(--muted);letter-spacing:.05em}
+  .card p,.card li{font-size:13px;margin-bottom:6px}
+  .card ul{padding-left:18px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:8px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11px;letter-spacing:.05em;color:var(--muted);font-weight:600;background:var(--soft);white-space:nowrap}
+  tr:hover td{background:#fafafa}
+  .sev{display:inline-block;font-size:11px;padding:1px 8px;border-radius:4px;border:1px solid var(--line);white-space:nowrap}
+  .sev.block{background:var(--fg);color:#fff;border-color:var(--fg)}
+  .sev.major{border-color:var(--fg)}
+  .sev.bonus{color:var(--muted)}
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+  .search,.filter{appearance:none;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--fg);outline:none}
+  .search:focus,.filter:focus{border-color:var(--fg)}
+  .search{flex:1;min-width:200px}
+  .filter{cursor:pointer}
+  .filter.on{background:var(--fg);color:#fff;border-color:var(--fg)}
+  .module{border:1px solid var(--line);border-radius:10px;margin-bottom:16px;overflow:hidden}
+  .module>summary{cursor:pointer;padding:14px 18px;font-weight:600;font-size:14px;background:var(--soft);list-style:none;display:flex;justify-content:space-between;align-items:center}
+  .module>summary::-webkit-details-marker{display:none}
+  .module>summary::after{content:'+';font-size:16px;color:var(--muted)}
+  .module[open]>summary::after{content:'−'}
+  .module .body{padding:8px 18px 16px}
+  .q-item{padding:12px 0;border-bottom:1px solid var(--line)}
+  .q-item:last-child{border-bottom:none}
+  .q-item .q{font-size:13.5px;margin-bottom:5px}
+  .q-item .q .num{color:var(--muted);font-variant-numeric:tabular-nums;margin-right:8px}
+  .q-item .hint{font-size:12px;color:var(--muted)}
+  .q-item .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+  .tag{font-size:11px;border:1px solid var(--line);border-radius:4px;padding:1px 7px;color:var(--muted)}
+    .tag.status-掌握{background:var(--fg);color:#fff;border-color:var(--fg)}
+    .tag.status-待补{border-color:var(--fg);color:var(--fg)}
+    .train-stat{font-size:12px;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
+    .q-actions{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap}
+    .q-act{appearance:none;border:1px solid var(--line);border-radius:4px;padding:2px 8px;font-size:11px;font-family:inherit;background:var(--bg);color:var(--muted);cursor:pointer}
+    .q-act:hover{border-color:var(--fg);color:var(--fg)}
+    .q-act.on{background:var(--fg);color:#fff;border-color:var(--fg)}
+    .q-item[data-status="掌握"] .q .num{color:var(--fg);font-weight:600}
+  .cs-group{border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden}
+  .cs-group>summary{cursor:pointer;padding:12px 18px;font-weight:600;font-size:13px;background:var(--soft);letter-spacing:.03em}
+  .cs-group .body{padding:6px 18px 12px}
+  .cs-item{padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .cs-item:last-child{border-bottom:none}
+  .cs-item .k{font-weight:600}
+  .cs-item .v{color:var(--fg)}
+  .cs-item mark{background:#fff2a8;color:inherit}
+  .cs-tip{display:inline-block;font-size:12px;color:var(--muted);margin-left:6px;white-space:nowrap}
+  .res-card{border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden}
+  .res-card>summary{cursor:pointer;padding:12px 18px;font-weight:600;font-size:13.5px;background:var(--soft);list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .res-card>summary::-webkit-details-marker{display:none}
+  .res-card>summary::after{content:'+';font-size:16px;color:var(--muted);flex:none}
+  .res-card[open]>summary::after{content:'−'}
+  .res-card .body{padding:12px 18px 16px;font-size:13px}
+  .res-card .body p{margin-bottom:8px}
+  .res-links{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .res-links a{display:block;padding:8px 12px;border:1px solid var(--line);border-radius:7px;text-decoration:none;color:var(--fg);font-size:12.5px}
+  .res-links a:hover{border-color:var(--fg);background:#fafafa}
+  .res-links a .badge{display:inline-block;font-size:10px;border:1px solid var(--line);border-radius:3px;padding:0 5px;color:var(--muted);margin-right:8px}
+  .res-links a .hint{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+  .note{background:var(--soft);border-radius:8px;padding:12px 16px;font-size:12px;color:var(--muted);margin-top:16px}
+  .review-block{border-top:3px solid var(--fg);padding-top:20px;margin-top:36px}
+  .say{border-left:3px solid var(--fg);background:var(--soft);border-radius:0 8px 8px 0;padding:12px 16px;font-size:13px;line-height:1.75;margin:12px 0}
+  .review-block h4{font-size:14px;margin:22px 0 8px}
+  .rq{border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+  .rq .rt{font-weight:600;font-size:14px;margin-bottom:8px}
+  .rq .seg{margin-bottom:8px;font-size:13px}
+  .rq .seg b{display:inline-block;min-width:64px;color:var(--muted);font-size:12px;font-weight:600}
+  .score{display:inline-block;font-variant-numeric:tabular-nums;font-weight:700}
+  footer{margin-top:56px;border-top:1px solid var(--line);padding-top:16px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+  @media(max-width:720px){.wrap{padding:28px 18px 60px}h1{font-size:24px}.grid2{grid-template-columns:1fr}.tabs{overflow-x:auto}.tab{white-space:nowrap;padding:12px 16px}table{font-size:11px}th,td{padding:8px}}
+  @media print{.tabs,.toolbar,.q-actions{display:none}.panel{display:block!important;page-break-after:always}.module,.cs-group,.res-card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">面试准备档案</div>
+    <h1>{{JOB_TITLE}}<span style="font-weight:400;color:var(--muted)"> · {{COMPANY}}</span></h1>
+    <div class="meta">
+      <span>面试日期 <b>{{INTERVIEW_DATE}}</b></span>
+      <span class="countdown">{{DAYS_LEFT}}</span>
+      <span>生成于 {{GENERATED_DATE}}</span>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-panel="prep">准备资料</button>
+    <button class="tab" data-panel="learn">学习资料</button>
+    <button class="tab" data-panel="train">阶段训练</button>
+    <button class="tab" data-panel="cheat">考前小抄</button>
+    <button class="tab" data-panel="review">面试复盘</button>
+  </nav>
+
+  <!-- 区块一 · 准备资料 -->
+  <section class="panel active" id="prep">
+    <h2>准备资料</h2>
+    <p class="lead">差距诊断 + 知识点清单 + 倒排任务。先看标红阻断项。</p>
+    <div class="grid2">
+      <div class="card"><h4>候选人画像</h4>{{PROFILE_SUMMARY}}</div>
+      <div class="card"><h4>岗位画像</h4>{{JOB_SUMMARY}}</div>
+    </div>
+
+    <h3>差距清单</h3>
+    <table>
+      <thead><tr><th>编号</th><th>维度</th><th>差距</th><th>证据</th><th>严重度</th><th>补齐动作</th></tr></thead>
+      <tbody>{{GAP_TABLE_ROWS}}</tbody>
+    </table>
+    <div style="font-size:11px;color:var(--muted)">严重度：<span class="sev block">阻断</span> <span class="sev major">重要</span> <span class="sev bonus">加分</span></div>
+
+    <h3>倒排任务表</h3>
+    <table>
+      <thead><tr><th>日期</th><th>阶段</th><th>任务</th><th>产出</th><th>掌握标准</th><th>对应差距</th></tr></thead>
+      <tbody>{{PLAN_TABLE_ROWS}}</tbody>
+    </table>
+
+    <div class="note">信息完整性：{{INTEGRITY_NOTE}}</div>
+  </section>
+
+  <!-- 区块二 · 学习资料 -->
+  <!-- 资料卡片结构示例：
+       <details class="res-card" open><summary>T1 · 任务名称 <span class="tag">D-7~D-6</span></summary>
+       <div class="body"><p>核心速讲（3-6 条要点）</p>
+       <div class="res-links"><a href="..." target="_blank" rel="noopener"><span class="badge">官方</span>标题<span class="hint">来源/说明</span></a></div>
+       <p class="note">掌握自测：…</p></div></details>
+  -->
+  <section class="panel" id="learn">
+    <h2>学习资料</h2>
+    <p class="lead">与倒排任务逐条对应：每条含核心速讲、可直接点开的资料链接与掌握自测。禁止只给差距与任务表而不给资料。</p>
+    {{LEARNING_RESOURCES}}
+  </section>
+
+  <!-- 区块三 · 阶段训练 -->
+  <!-- 模块结构示例：
+       <details class="module" open><summary>模块 1 · SQL 基础 <span class="tag">G1</span></summary>
+       <div class="body">
+         <div class="q-item" data-status="未练"><div class="q"><span class="num">1</span>题目文本</div>
+         <div class="hint">思考框架：一句话提示</div><div class="tags"><span class="tag">考察点</span><span class="tag status-未练">未练</span></div></div>
+       </div></details>
+  -->
+  <section class="panel" id="train">
+    <h2>阶段训练</h2>
+    <p class="lead">按倒排模块分组，先自测再对答案。答题在对话中说「考我模块 X」触发，这里是题库与自评表。</p>
+    <div class="toolbar">
+      <button class="filter" data-status="all">全部</button>
+      <button class="filter" data-status="未练">未练</button>
+      <button class="filter" data-status="掌握">已掌握</button>
+      <button class="filter" data-status="待补">待补</button>
+      <span class="train-stat" id="train-stat">已掌握 0 / 0</span>
+    </div>
+    {{TRAINING_MODULES}}
+  </section>
+
+  <!-- 区块四 · 考前小抄 -->
+  <!-- 分组结构示例：
+       <details class="cs-group" open><summary>A · 数字与成果</summary><div class="body">
+         <div class="cs-item" data-text="会员业务 年收 1.5 亿"><span class="k">会员业务</span> <span class="v">年收 1.5 亿</span></div>
+       </div></details>
+  -->
+  <section class="panel" id="cheat">
+    <h2>考前小抄</h2>
+    <p class="lead">核心数字、项目三段、三个卖点、应答骨架、公司事实、当天提醒。搜索框实时过滤。</p>
+    <div class="toolbar"><input class="search" id="cs-search" type="text" placeholder="搜索小抄条目…"></div>
+    {{CHEATSHEET_GROUPS}}
+  </section>
+
+  <!-- 区块五 · 面试复盘（首次生成时保留占位；模式 C 用 scripts/inject_review.py 直接替换本区块内容，禁止单独生成复盘文件） -->
+  <section class="panel" id="review">
+    <div class="review-block">
+      <h2>面试复盘</h2>
+      {{REVIEW_SECTION}}
+    </div>
+  </section>
+
+  <footer>
+    <span>面试准备档案 · 本地生成</span>
+    <span id="foot-date"></span>
+  </footer>
+</div>
+<script>
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.addEventListener('click',function(){
+      document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});
+      document.querySelectorAll('.panel').forEach(function(x){x.classList.remove('active')});
+      t.classList.add('active');
+      document.getElementById(t.dataset.panel).classList.add('active');
+      window.scrollTo(0,0);
+    });
+  });
+  // 阶段训练：逐题自评按钮（已掌握 / 待补 / 未练）+ 进度统计 + 本地持久化
+  (function(){
+    var items=Array.prototype.slice.call(document.querySelectorAll('.q-item'));
+    if(!items.length) return;
+    var storeKey='ipc-training:'+location.pathname+':'+document.title;
+    var saved={};
+    try{saved=JSON.parse(localStorage.getItem(storeKey)||'{}')||{}}catch(err){saved={}}
+    var curFilter='all';
+    function refreshStat(){
+      var ok=items.filter(function(q){return q.dataset.status==='掌握'}).length;
+      var todo=items.filter(function(q){return q.dataset.status==='待补'}).length;
+      var el=document.getElementById('train-stat');
+      if(el) el.textContent='已掌握 '+ok+' / '+items.length+(todo?' · 待补 '+todo:'');
+    }
+    function applyFilter(){
+      items.forEach(function(q){
+        q.style.display=(curFilter==='all'||q.dataset.status===curFilter)?'':'none';
+      });
+    }
+    function setStatus(q,st){
+      q.dataset.status=st;
+      var tag=q.querySelector('.tag[class*="status-"]');
+      if(tag){tag.className='tag status-'+st;tag.textContent=st==='掌握'?'已掌握':st;}
+      Array.prototype.slice.call(q.querySelectorAll('.q-act')).forEach(function(b){
+        b.classList.toggle('on',b.dataset.set===st);
+      });
+      refreshStat();
+      applyFilter();
+      try{saved[q.dataset.qid]=st;localStorage.setItem(storeKey,JSON.stringify(saved))}catch(err){}
+    }
+    var mods=Array.prototype.slice.call(document.querySelectorAll('#train .module'));
+    items.forEach(function(q,idx){
+      var mod=q.closest('.module');
+      var mi=mod?(mods.indexOf(mod)+1):0;
+      var qi=mod?(Array.prototype.slice.call(mod.querySelectorAll('.q-item')).indexOf(q)+1):(idx+1);
+      q.dataset.qid=q.dataset.qid||('M'+mi+'-Q'+qi);
+      var st=saved[q.dataset.qid]||q.dataset.status||'未练';
+      var tags=q.querySelector('.tags');
+      if(!tags) return;
+      var box=document.createElement('div');box.className='q-actions';
+      [['掌握','已掌握'],['待补','待补'],['未练','未练']].forEach(function(pair){
+        var b=document.createElement('button');
+        b.type='button';b.className='q-act';b.dataset.set=pair[0];b.textContent=pair[1];
+        b.addEventListener('click',function(){setStatus(q,pair[0])});
+        box.appendChild(b);
+      });
+      tags.appendChild(box);
+      setStatus(q,st);
+    });
+    document.querySelectorAll('#train .filter').forEach(function(b){
+      b.addEventListener('click',function(){
+        curFilter=b.dataset.status;
+        document.querySelectorAll('#train .filter').forEach(function(x){x.classList.toggle('on',x.dataset.status===curFilter)});
+        applyFilter();
+      });
+    });
+  })();
+  // 考前小抄搜索：匹配 data-text + 可见文本；命中组自动展开、无命中组隐藏、显示命中数/无结果提示、关键词高亮
+  (function(){
+    var box=document.getElementById('cheat');
+    var inp=document.getElementById('cs-search');
+    if(!box||!inp) return;
+    var groups=Array.prototype.slice.call(box.querySelectorAll('.cs-group'));
+    var items=Array.prototype.slice.call(box.querySelectorAll('.cs-item'));
+    if(!items.length) return;
+    var origOpen=groups.map(function(g){return g.open});
+    items.forEach(function(it){ if(!it.__orig) it.__orig=it.innerHTML; });
+    var tip=document.createElement('span');
+    tip.className='cs-tip';
+    inp.parentNode.appendChild(tip);
+    function mark(markup,low){
+      var parts=markup.split(/(<[^>]+>)/g);
+      for(var i=0;i<parts.length;i++){
+        if(!parts[i]||parts[i].charAt(0)==='<') continue;
+        var t=parts[i], tlow=t.toLowerCase(), out='', pos=0, idx;
+        while((idx=tlow.indexOf(low,pos))>-1){
+          out+=t.slice(pos,idx)+'<mark>'+t.slice(idx,idx+low.length)+'</mark>';
+          pos=idx+low.length;
+        }
+        parts[i]=out+t.slice(pos);
+      }
+      return parts.join('');
+    }
+    function apply(){
+      var kw=(inp.value||'').trim(), low=kw.toLowerCase(), hits=0;
+      groups.forEach(function(g,gi){
+        var gHit=0;
+        Array.prototype.slice.call(g.querySelectorAll('.cs-item')).forEach(function(it){
+          if(!kw){ it.style.display=''; it.innerHTML=it.__orig; return; }
+          var plain=it.__orig.replace(/<[^>]+>/g,' ');
+          var hay=((it.dataset.text||'')+' '+plain).toLowerCase();
+          var hit=hay.indexOf(low)>-1;
+          it.style.display=hit?'':'none';
+          it.innerHTML=hit?mark(it.__orig,low):it.__orig;
+          if(hit) gHit++;
+        });
+        if(!kw){ g.style.display=''; g.open=origOpen[gi]; }
+        else { g.style.display=gHit?'':'none'; if(gHit) g.open=true; }
+        hits+=gHit;
+      });
+      if(!kw){ tip.textContent=''; tip.style.display='none'; }
+      else { tip.style.display=''; tip.textContent=hits?('命中 '+hits+' 条'):'无匹配，换个词试试'; }
+    }
+    inp.addEventListener('input',apply);
+    apply();
+  })();
+  // 承接学习资料包的回跳：#cheat 等锚点 → 自动切到对应页签
+  (function(){
+    var h=decodeURIComponent((location.hash||'').replace(/^#/,''));
+    if(!h) return;
+    var tab=document.querySelector('.tab[data-panel="'+h+'"]');
+    if(tab) tab.click();
+  })();
+  document.getElementById('foot-date').textContent=new Date().toLocaleDateString('zh-CN');
+</script>
+</body>
+</html>
